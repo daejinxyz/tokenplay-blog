@@ -1,0 +1,321 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/*
+ * Design tokens extracted from Figma "blogs" (node 2063:9403).
+ *
+ * This is deliberately NOT tokenplay-frontend-v2's palette. That system is
+ * yellow #FCFC06 / cyan #1CF9CF on black with Chakra Petch; the blog design is
+ * amber #FFBA3B on #0E0E12 with Space Grotesk. Copying the app's config here
+ * would fight the design rather than implement it.
+ *
+ * Note the names: `amber` and `sand` rather than `accent` and `muted`, because
+ * shadcn/ui owns `--color-accent` and `--color-muted` in its own token layer
+ * below. Two different things called `accent` is how a palette quietly breaks.
+ */
+@theme {
+  /* Surfaces */
+  --color-canvas: #0e0e12;
+  --color-surface: rgba(19, 19, 23, 0.4);
+  --color-surface-hover: #131317;
+  --color-glass: rgba(31, 31, 35, 0.6);
+  --color-hairline: rgba(255, 255, 255, 0.05);
+
+  /* Brand */
+  --color-amber: #ffba3b; /* Figma variable "Amber" */
+  --color-brand: #fcfc06; /* Tokenplay yellow — active card border, focus rings */
+  --color-ink: #ffffff;
+  --color-sand: #d6c4ad; /* body copy, dates, excerpts */
+
+  /* Category pill families (text / 10% background) */
+  --color-pill-amber: #ffba3b;
+  --color-pill-amber-bg: rgba(255, 186, 59, 0.1);
+  --color-pill-sky: #a7eaff;
+  --color-pill-sky-bg: rgba(167, 234, 255, 0.1);
+  --color-pill-green: #4ade80;
+  --color-pill-green-bg: rgba(34, 197, 94, 0.1);
+  /* Fourth family, built like the three from the design (light hue on a 10%
+     tint of itself). Needed because there are four categories and the mock
+     only defined three, which would have made two of them share a colour. */
+  --color-pill-violet: #c4b5fd;
+  --color-pill-violet-bg: rgba(167, 139, 250, 0.12);
+
+  /* Type */
+  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  /* Radii from the design: 24 card, 16 thumbnail, 8 pill */
+  --radius-card: 24px;
+  --radius-thumb: 16px;
+  --radius-pill: 8px;
+}
+
+/*
+ * shadcn/ui's semantic tokens, pointed at the palette above so its components
+ * look native here instead of neutral-grey.
+ *
+ * Dark-only and no `.dark` variant: this is a single-brand dark site, so a
+ * light mode would be dead CSS that only creates a flash-of-white risk. The
+ * unused sidebar/chart token families from the scaffold are dropped.
+ */
+:root {
+  --radius: 0.625rem;
+
+  --background: #0e0e12;
+  --foreground: #ffffff;
+
+  --card: #131317;
+  --card-foreground: #ffffff;
+  --popover: #16161b;
+  --popover-foreground: #ffffff;
+
+  --primary: #fcfc06;
+  --primary-foreground: #0e0e12;
+
+  --secondary: rgba(255, 255, 255, 0.08);
+  --secondary-foreground: #ffffff;
+
+  --muted: rgba(255, 255, 255, 0.06);
+  --muted-foreground: #d6c4ad;
+
+  --accent: rgba(255, 186, 59, 0.12);
+  --accent-foreground: #ffba3b;
+
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
+
+  --border: rgba(255, 255, 255, 0.08);
+  --input: rgba(255, 255, 255, 0.12);
+  --ring: #fcfc06;
+}
+
+@theme inline {
+  --font-heading: var(--font-display);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scrollbar-color: var(--color-amber) transparent;
+    scrollbar-width: thin;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* A visible focus ring everywhere, in the brand colour rather than the UA default. */
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  ::selection {
+    background: var(--color-amber);
+    color: #0e0e12;
+  }
+}
+
+/*
+ * Post body styling.
+ *
+ * Hand-rolled rather than @tailwindcss/typography: the plugin ships a large
+ * opinionated stylesheet that would then need overriding on nearly every element
+ * to match this palette, and the blog renders a known, sanitizer-restricted set
+ * of tags (see the backend allowlist). Scoped to `.prose-blog`.
+ */
+@layer components {
+  .prose-blog {
+    color: var(--color-sand);
+    font-size: 1rem;
+    line-height: 1.75;
+  }
+
+  .prose-blog > * + * {
+    margin-top: 1.25em;
+  }
+
+  .prose-blog h2,
+  .prose-blog h3,
+  .prose-blog h4 {
+    color: var(--color-ink);
+    font-family: var(--font-display);
+    font-weight: 700;
+    line-height: 1.25;
+    margin-top: 2em;
+    margin-bottom: 0.75em;
+    scroll-margin-top: 5rem;
+  }
+
+  .prose-blog h2 {
+    font-size: 1.75rem;
+  }
+  .prose-blog h3 {
+    font-size: 1.375rem;
+  }
+  .prose-blog h4 {
+    font-size: 1.125rem;
+  }
+
+  .prose-blog a {
+    color: var(--color-amber);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .prose-blog a:hover {
+    color: var(--color-brand);
+  }
+
+  .prose-blog strong {
+    color: var(--color-ink);
+    font-weight: 600;
+  }
+
+  .prose-blog ul,
+  .prose-blog ol {
+    padding-left: 1.5rem;
+  }
+
+  .prose-blog ul {
+    list-style: disc;
+  }
+  .prose-blog ol {
+    list-style: decimal;
+  }
+
+  .prose-blog li::marker {
+    color: var(--color-amber);
+  }
+
+  .prose-blog li + li {
+    margin-top: 0.5em;
+  }
+
+  .prose-blog blockquote {
+    border-left: 3px solid var(--color-amber);
+    padding-left: 1.25rem;
+    font-style: italic;
+    color: var(--color-ink);
+  }
+
+  .prose-blog code {
+    background: rgba(255, 255, 255, 0.07);
+    border-radius: 4px;
+    padding: 0.15em 0.4em;
+    font-size: 0.875em;
+    color: var(--color-amber);
+  }
+
+  .prose-blog pre {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--color-hairline);
+    border-radius: 12px;
+    padding: 1.25rem;
+    overflow-x: auto;
+  }
+
+  .prose-blog pre code {
+    background: none;
+    padding: 0;
+    color: var(--color-sand);
+  }
+
+  .prose-blog img {
+    border-radius: var(--radius-thumb);
+    border: 1px solid var(--color-hairline);
+    max-width: 100%;
+    height: auto;
+  }
+
+  .prose-blog figure figcaption {
+    margin-top: 0.625rem;
+    font-size: 0.8125rem;
+    color: rgba(214, 196, 173, 0.7);
+    text-align: center;
+  }
+
+  .prose-blog hr {
+    border-color: var(--color-hairline);
+  }
+
+  /* Tables can exceed the column on narrow screens — scroll them, never the page. */
+  .prose-blog table {
+    width: 100%;
+    display: block;
+    overflow-x: auto;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+  }
+
+  .prose-blog th,
+  .prose-blog td {
+    border: 1px solid var(--color-hairline);
+    padding: 0.625rem 0.875rem;
+    text-align: left;
+  }
+
+  .prose-blog th {
+    color: var(--color-ink);
+    font-weight: 600;
+    background: rgba(255, 255, 255, 0.03);
+  }
+
+  /* Two-line clamp for feed excerpts — the design shows a 45.5px clipped box. */
+  .clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .clamp-3 {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+}
+
+/* Respect users who ask for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
