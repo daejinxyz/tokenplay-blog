@@ -1,2 +1,2 @@
-# tokenplay-blogs-website
-tokenplay-blogs-website
+# tokenplay-blog
+tokenplay-blog
